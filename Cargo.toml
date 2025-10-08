@@ -14,8 +14,12 @@ windows = { version = "0.58", features = [
 ] }
 winapi = { version = "0.3.9", features = ["winuser", "windef", "wingdi", "libloaderapi"] }
 
-[package.metadata.winres]
-FileDescription = "Keyboard Lock (Cleaning & Pet Safety) — locks keyboard and touchpad to avoid accidental input"
-ProductName = "keyboard_locker"
-OriginalFilename = "Keyboard_Locker.exe"
+[package.metadata]
+FileDescription = "Laptop Keyboard Locker — temporarily disable your keyboard for cleaning or pet-safe mode."
+ProductName = "Keyboard Locker"
+OriginalFilename = "keyboard_locker.exe"
 LegalCopyright = "© 2025 Kingsmen732"
+CompanyName = "MapleNorthDev"
+
+[build-dependencies]
+winres = "0.1"

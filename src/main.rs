@@ -1,3 +1,4 @@
+#![windows_subsystem = "windows"]
 use eframe::egui;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
