@@ -51,17 +51,20 @@ jobs:
               exit 1
           }
 
+          # Create Output folder
+          mkdir Output
+
           # Create Inno Setup script
           echo "[Setup]" > installer.iss
           echo "AppName=Keyboard Lock" >> installer.iss
           echo "AppVersion=${{ github.ref_name }}" >> installer.iss
           echo "DefaultDirName={pf}\Keyboard Lock" >> installer.iss
           echo "DefaultGroupName=Keyboard Lock" >> installer.iss
-          echo "OutputBaseFilename=KeyboardLockInstaller" >> installer.iss
+          echo "OutputBaseFilename=Output\KeyboardLockInstaller" >> installer.iss
           echo "Compression=lzma" >> installer.iss
           echo "SolidCompression=yes" >> installer.iss
           echo "[Files]" >> installer.iss
-          echo "Source: \"target\\release\\keyboard_locker.exe\"; DestDir: \"{app}\"; Flags: ignoreversion" >> installer.iss
+          echo 'Source: "target\release\keyboard_locker.exe"; DestDir: "{app}"; Flags: ignoreversion' >> installer.iss
 
           # Compile installer
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer.iss"
@@ -96,15 +99,15 @@ jobs:
           name: release-artifacts
           path: |
             dist/*
-            Output\KeyboardLockInstaller.exe
+            Output/KeyboardLockInstaller.exe
 
       # Step 9: Create GitHub Release
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/keyboard_lock.exe
-            dist/keyboard_lock.zip
+            dist/keyboard_locker.exe
+            dist/keyboard_locker.zip
             Output/KeyboardLockInstaller.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
