@@ -42,7 +42,7 @@ jobs:
           Start-Process -FilePath $output -ArgumentList "/VERYSILENT /SP-" -Wait
         shell: pwsh
 
-      # Step 6: Build silent installer using Inno Setup
+      # Step 6: Build installer using Inno Setup
       - name: Build Inno Setup Installer
         run: |
           echo "[Setup]" > installer.iss
@@ -53,8 +53,7 @@ jobs:
           echo "OutputBaseFilename=MyAppInstaller" >> installer.iss
           echo "Compression=lzma" >> installer.iss
           echo "SolidCompression=yes" >> installer.iss
-          echo "SilentInstall=Yes" >> installer.iss
-          echo "UninstallSilent=Yes" >> installer.iss
+          # Removed invalid SilentInstall / UninstallSilent lines
           echo "[Files]" >> installer.iss
           echo "Source: \"target\\release\\*.exe\"; DestDir: \"{app}\"; Flags: ignoreversion" >> installer.iss
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer.iss"
