@@ -29,8 +29,8 @@ jobs:
       - name: Package as ZIP
         run: |
           mkdir dist
-          Copy-Item target\release\*.exe dist\ -Force
-          powershell Compress-Archive -Path dist\* -DestinationPath dist\app.zip
+          Copy-Item target\release\keyboard_lock.exe dist\ -Force
+          Compress-Archive -Path dist\* -DestinationPath dist\keyboard_lock.zip
         shell: pwsh
 
       # Step 5: Install Inno Setup
@@ -45,17 +45,25 @@ jobs:
       # Step 6: Build installer using Inno Setup
       - name: Build Inno Setup Installer
         run: |
+          # Ensure the release exe exists
+          if (-Not (Test-Path "target\release\keyboard_locker.exe")) {
+              Write-Error "Release executable not found!"
+              exit 1
+          }
+
+          # Create Inno Setup script
           echo "[Setup]" > installer.iss
-          echo "AppName=MyApp" >> installer.iss
+          echo "AppName=Keyboard Lock" >> installer.iss
           echo "AppVersion=${{ github.ref_name }}" >> installer.iss
-          echo "DefaultDirName={pf}\MyApp" >> installer.iss
-          echo "DefaultGroupName=MyApp" >> installer.iss
-          echo "OutputBaseFilename=MyAppInstaller" >> installer.iss
+          echo "DefaultDirName={pf}\Keyboard Lock" >> installer.iss
+          echo "DefaultGroupName=Keyboard Lock" >> installer.iss
+          echo "OutputBaseFilename=KeyboardLockInstaller" >> installer.iss
           echo "Compression=lzma" >> installer.iss
           echo "SolidCompression=yes" >> installer.iss
-          # Removed invalid SilentInstall / UninstallSilent lines
           echo "[Files]" >> installer.iss
-          echo "Source: \"target\\release\\*.exe\"; DestDir: \"{app}\"; Flags: ignoreversion" >> installer.iss
+          echo "Source: \"target\\release\\keyboard_locker.exe\"; DestDir: \"{app}\"; Flags: ignoreversion" >> installer.iss
+
+          # Compile installer
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer.iss"
         shell: pwsh
 
@@ -70,7 +78,7 @@ jobs:
               (Get-Content $MANIFEST_FILE) -replace 'InstallerType:.*','InstallerType: exe' | Set-Content $MANIFEST_FILE
               (Get-Content $MANIFEST_FILE) -replace 'Silent:.*','Silent: true' | Set-Content $MANIFEST_FILE
               (Get-Content $MANIFEST_FILE) -replace 'SilentWithProgress:.*','SilentWithProgress: true' | Set-Content $MANIFEST_FILE
-              
+
               git config user.name "github-actions"
               git config user.email "actions@github.com"
               git add $MANIFEST_FILE
@@ -88,15 +96,15 @@ jobs:
           name: release-artifacts
           path: |
             dist/*
-            MyAppInstaller.exe
+            Output\KeyboardLockInstaller.exe
 
       # Step 9: Create GitHub Release
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/*.exe
-            dist/*.zip
-            MyAppInstaller.exe
+            dist/keyboard_lock.exe
+            dist/keyboard_lock.zip
+            Output/KeyboardLockInstaller.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
