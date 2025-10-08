@@ -60,7 +60,8 @@ jobs:
           echo "AppVersion=${{ github.ref_name }}" >> installer.iss
           echo "DefaultDirName={pf}\Keyboard Lock" >> installer.iss
           echo "DefaultGroupName=Keyboard Lock" >> installer.iss
-          echo "OutputBaseFilename=Output\KeyboardLockInstaller" >> installer.iss
+          echo "OutputDir=Output" >> installer.iss
+          echo "OutputBaseFilename=KeyboardLockInstaller" >> installer.iss
           echo "Compression=lzma" >> installer.iss
           echo "SolidCompression=yes" >> installer.iss
           echo "[Files]" >> installer.iss
@@ -99,7 +100,7 @@ jobs:
           name: release-artifacts
           path: |
             dist/*
-            Output/KeyboardLockInstaller.exe
+            Output\KeyboardLockInstaller.exe
 
       # Step 9: Create GitHub Release
       - name: Create GitHub Release
