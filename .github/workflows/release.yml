@@ -29,10 +29,20 @@ jobs:
       - name: Package as ZIP
         run: |
           mkdir dist
-          copy target\release\*.exe dist\
+          Copy-Item target\release\*.exe dist\ -Force
           powershell Compress-Archive -Path dist\* -DestinationPath dist\app.zip
+        shell: pwsh
 
-      # Step 5: Build silent installer using Inno Setup
+      # Step 5: Install Inno Setup
+      - name: Install Inno Setup
+        run: |
+          $url = "https://jrsoftware.org/download.php/is.exe"
+          $output = "is.exe"
+          Invoke-WebRequest $url -OutFile $output
+          Start-Process -FilePath $output -ArgumentList "/VERYSILENT /SP-" -Wait
+        shell: pwsh
+
+      # Step 6: Build silent installer using Inno Setup
       - name: Build Inno Setup Installer
         run: |
           echo "[Setup]" > installer.iss
@@ -50,13 +60,14 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer.iss"
         shell: pwsh
 
-      # Step 6: Update Winget manifest
+      # Step 7: Update Winget manifest
       - name: Update Winget manifest
         run: |
-          MANIFEST_FILE=winget/manifest.yaml
+          $MANIFEST_FILE="winget/manifest.yaml"
           if (Test-Path $MANIFEST_FILE) {
               Write-Host "Updating Winget manifest version to ${{ github.ref_name }}"
-              (Get-Content $MANIFEST_FILE) -replace 'PackageVersion:.*','PackageVersion: ${{ github.ref_name }}' | Set-Content $MANIFEST_FILE
+              $version = "${{ github.ref_name }}".TrimStart('v')
+              (Get-Content $MANIFEST_FILE) -replace 'PackageVersion:.*','PackageVersion: ' + $version | Set-Content $MANIFEST_FILE
               (Get-Content $MANIFEST_FILE) -replace 'InstallerType:.*','InstallerType: exe' | Set-Content $MANIFEST_FILE
               (Get-Content $MANIFEST_FILE) -replace 'Silent:.*','Silent: true' | Set-Content $MANIFEST_FILE
               (Get-Content $MANIFEST_FILE) -replace 'SilentWithProgress:.*','SilentWithProgress: true' | Set-Content $MANIFEST_FILE
@@ -64,21 +75,23 @@ jobs:
               git config user.name "github-actions"
               git config user.email "actions@github.com"
               git add $MANIFEST_FILE
-              git commit -m "Update Winget manifest for ${{ github.ref_name }}"
+              git commit -m "Update Winget manifest for $version"
               git push
           } else {
               Write-Host "Winget manifest not found, skipping."
           }
         shell: pwsh
 
-      # Step 7: Upload artifacts
+      # Step 8: Upload artifacts
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
-          path: dist/*, MyAppInstaller.exe
+          path: |
+            dist/*
+            MyAppInstaller.exe
 
-      # Step 8: Create GitHub Release
+      # Step 9: Create GitHub Release
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
