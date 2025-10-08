@@ -8,12 +8,12 @@ on:
 jobs:
   build:
     name: Build and Release Executable
-    runs-on: windows-latest  # Use windows for building .exe
+    runs-on: windows-latest
     permissions:
-      contents: write  # Required to upload release assets
+      contents: write
 
     steps:
-      # Step 1: Checkout the repository
+      # Step 1: Checkout source
       - name: Checkout source
         uses: actions/checkout@v4
 
@@ -32,19 +32,57 @@ jobs:
           copy target\release\*.exe dist\
           powershell Compress-Archive -Path dist\* -DestinationPath dist\app.zip
 
-      # Step 5: Upload build artifacts (optional for debugging)
+      # Step 5: Build silent installer using Inno Setup
+      - name: Build Inno Setup Installer
+        run: |
+          echo "[Setup]" > installer.iss
+          echo "AppName=MyApp" >> installer.iss
+          echo "AppVersion=${{ github.ref_name }}" >> installer.iss
+          echo "DefaultDirName={pf}\MyApp" >> installer.iss
+          echo "DefaultGroupName=MyApp" >> installer.iss
+          echo "OutputBaseFilename=MyAppInstaller" >> installer.iss
+          echo "Compression=lzma" >> installer.iss
+          echo "SolidCompression=yes" >> installer.iss
+          echo "SilentInstall=Yes" >> installer.iss
+          echo "UninstallSilent=Yes" >> installer.iss
+          echo "[Files]" >> installer.iss
+          echo "Source: \"target\\release\\*.exe\"; DestDir: \"{app}\"; Flags: ignoreversion" >> installer.iss
+          "\"C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe\" installer.iss"
+
+      # Step 6: Update Winget manifest
+      - name: Update Winget manifest
+        run: |
+          MANIFEST_FILE=winget/manifest.yaml
+          if [ -f "$MANIFEST_FILE" ]; then
+            echo "Updating Winget manifest version to ${{ github.ref_name }}"
+            powershell -Command "(Get-Content $env:MANIFEST_FILE) -replace 'PackageVersion:.*','PackageVersion: ${{ github.ref_name }}' | Set-Content $env:MANIFEST_FILE"
+            powershell -Command "(Get-Content $env:MANIFEST_FILE) -replace 'InstallerType:.*','InstallerType: exe' | Set-Content $env:MANIFEST_FILE"
+            powershell -Command "(Get-Content $env:MANIFEST_FILE) -replace 'Silent:.*','Silent: true' | Set-Content $env:MANIFEST_FILE"
+            powershell -Command "(Get-Content $env:MANIFEST_FILE) -replace 'SilentWithProgress:.*','SilentWithProgress: true' | Set-Content $env:MANIFEST_FILE"
+            
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add $MANIFEST_FILE
+            git commit -m "Update Winget manifest for ${{ github.ref_name }}"
+            git push
+          else
+            echo "Winget manifest not found, skipping."
+          fi
+
+      # Step 7: Upload artifacts
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
-          path: dist/*
+          path: dist/*, MyAppInstaller.exe
 
-      # Step 6: Create GitHub release and upload .exe + .zip
+      # Step 8: Create GitHub Release
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/*.exe
             dist/*.zip
+            MyAppInstaller.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

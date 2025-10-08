@@ -20,6 +20,9 @@ ProductName = "Keyboard Locker"
 OriginalFilename = "keyboard_locker.exe"
 LegalCopyright = "© 2025 Kingsmen732"
 CompanyName = "MapleNorthDev"
+installer_type = "exe"
+silent = true
+silent_with_progress = true
 
 [build-dependencies]
 winres = "0.1"
