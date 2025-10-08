@@ -29,8 +29,8 @@ jobs:
       - name: Package as ZIP
         run: |
           mkdir dist
-          Copy-Item target\release\keyboard_lock.exe dist\ -Force
-          Compress-Archive -Path dist\* -DestinationPath dist\keyboard_lock.zip
+          Copy-Item target\release\keyboard_locker.exe dist\ -Force
+          Compress-Archive -Path dist\* -DestinationPath dist\keyboard_locker.zip
         shell: pwsh
 
       # Step 5: Install Inno Setup
