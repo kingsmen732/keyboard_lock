@@ -1418,7 +1418,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "keylock_triple_tap"
+name = "keyboard_locker"
 version = "0.1.0"
 dependencies = [
  "eframe",

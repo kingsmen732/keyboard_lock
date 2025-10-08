@@ -1,5 +1,5 @@
 [package]
-name = "keylock_triple_tap"
+name = "keyboard_locker"
 version = "0.1.0"
 edition = "2021"
 
@@ -13,3 +13,9 @@ windows = { version = "0.58", features = [
     "Win32_System_Threading",
 ] }
 winapi = { version = "0.3.9", features = ["winuser", "windef", "wingdi", "libloaderapi"] }
+
+[package.metadata.winres]
+FileDescription = "Keyboard Lock (Cleaning & Pet Safety) — locks keyboard and touchpad to avoid accidental input"
+ProductName = "keyboard_locker"
+OriginalFilename = "Keyboard_Locker.exe"
+LegalCopyright = "© 2025 Kingsmen732"
