@@ -1,0 +1,50 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"  # Triggers on version tags like v1.0.0
+
+jobs:
+  build:
+    name: Build and Release Executable
+    runs-on: windows-latest  # Use windows for building .exe
+    permissions:
+      contents: write  # Required to upload release assets
+
+    steps:
+      # Step 1: Checkout the repository
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      # Step 2: Install Rust
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      # Step 3: Build release binary
+      - name: Build release
+        run: cargo build --release
+
+      # Step 4: Package as ZIP
+      - name: Package as ZIP
+        run: |
+          mkdir dist
+          copy target\release\*.exe dist\
+          powershell Compress-Archive -Path dist\* -DestinationPath dist\app.zip
+
+      # Step 5: Upload build artifacts (optional for debugging)
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist/*
+
+      # Step 6: Create GitHub release and upload .exe + .zip
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
